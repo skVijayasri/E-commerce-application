@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopEasy - Product</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <p><a href="shop.html">← Back to shop</a></p>
+    <div id="detail" style="margin-top:14px"></div>
+    <div id="reviews"></div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="common.js"></script>
+  <script>
+    const id = new URLSearchParams(location.search).get('id');
+    const box = document.getElementById('detail');
+    const reviewsBox = document.getElementById('reviews');
+    let rating = 5;
+
+    function renderProduct(p) {
+      document.title = 'ShopEasy - ' + p.name;
+      box.className = 'detail';
+      box.innerHTML = `
+        <img src="${esc(p.image)}" alt="${esc(p.name)}" />
+        <div>
+          <span class="cat muted">${esc(p.category)}</span>
+          <h1>${esc(p.name)}</h1>
+          ${p.ratingCount
+            ? `<div class="stars">${stars(p.ratingAvg)} <span class="muted">${p.ratingAvg} (${p.ratingCount} reviews)</span></div>`
+            : '<div class="muted">No reviews yet</div>'}
+          <div class="price">${money(p.price)}</div>
+          <p>${esc(p.description)}</p>
+          <p style="margin:10px 0">${p.stock > 0
+            ? `<span class="badge ok">In stock (${p.stock})</span>`
+            : '<span class="badge">Out of stock</span>'}</p>
+          <label for="q">Quantity</label>
+          <input id="q" type="number" min="1" max="${p.stock}" value="1" style="max-width:100px" />
+          <div style="margin-top:16px">
+            <button class="btn" id="add" ${p.stock < 1 ? 'disabled' : ''}>Add to cart</button>
+            <a class="btn outline" href="cart.html">Go to cart</a>
+          </div>
+        </div>`;
+      document.getElementById('add').onclick = () => {
+        const qty = Math.max(1, parseInt(document.getElementById('q').value, 10) || 1);
+        Cart.add(p, qty);
+        toast('Added to cart', 'success');
+      };
+    }
+
+    function renderReviews(p) {
+      const mine = Auth.user && p.reviews.find((r) => r.user === Auth.user.id);
+      if (mine) rating = mine.rating;
+      reviewsBox.innerHTML = `
+        <div class="reviews-box">
+          <h2>Customer reviews</h2>
+          ${p.reviews.length
+            ? [...p.reviews].reverse().map((r) => `
+              <div class="review">
+                <b>${esc(r.userName)}</b> <span class="stars">${stars(r.rating)}</span>
+                <span class="muted" style="font-size:.8rem">${new Date(r.createdAt).toLocaleDateString()}</span>
+                <p>${esc(r.comment)}</p>
+              </div>`).join('')
+            : '<p class="muted">Be the first to review this product.</p>'}
+          <hr style="margin:14px 0;border:none;border-top:1px solid var(--border)" />
+          ${Auth.token ? `
+            <h3>${mine ? 'Update your review' : 'Write a review'}</h3>
+            <div class="star-input" id="star-input">
+              ${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-star="${n}" class="${n <= rating ? 'on' : ''}">★</button>`).join('')}
+            </div>
+            <textarea id="comment" placeholder="Share your experience (optional)" style="min-height:80px">${mine ? esc(mine.comment) : ''}</textarea>
+            <button class="btn" id="submit-review" style="margin-top:10px">${mine ? 'Update review' : 'Submit review'}</button>`
+          : '<p><a href="login.html?next=shop.html">Log in</a> to write a review.</p>'}
+        </div>`;
+
+      const stars_ = document.getElementById('star-input');
+      if (stars_) {
+        stars_.onclick = (e) => {
+          const n = Number(e.target.dataset.star);
+          if (!n) return;
+          rating = n;
+          [...stars_.children].forEach((b, i) => b.classList.toggle('on', i < n));
+        };
+        document.getElementById('submit-review').onclick = async () => {
+          try {
+            const updated = await api(`/products/${id}/reviews`, {
+              method: 'POST',
+              body: { rating, comment: document.getElementById('comment').value },
+            });
+            toast('Thanks for your review!', 'success');
+            renderProduct(updated);
+            renderReviews(updated);
+          } catch (err) { toast(err.message, 'error'); }
+        };
+      }
+    }
+
+    (async function () {
+      try {
+        const p = await api('/products/' + encodeURIComponent(id));
+        renderProduct(p);
+        renderReviews(p);
+      } catch (e) {
+        box.innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+      }
+    })();
+  </script>
+</body>
+</html>

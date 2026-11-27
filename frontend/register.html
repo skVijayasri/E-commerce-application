@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopEasy - Sign up</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <form class="form-box" id="auth-form" data-mode="register" novalidate>
+      <h1>Create account</h1>
+      <p class="muted">It only takes a minute.</p>
+
+      <label for="name">Full name</label>
+      <input id="name" autocomplete="name" required />
+
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" required />
+
+      <label for="password">Password (min 6 characters)</label>
+      <input id="password" type="password" autocomplete="new-password" required />
+
+      <label for="confirm">Confirm password</label>
+      <input id="confirm" type="password" autocomplete="new-password" required />
+
+      <button class="btn block" type="submit">Sign up</button>
+      <div id="msg" class="form-msg"></div>
+      <p style="margin-top:14px">Already registered? <a href="login.html">Login</a></p>
+    </form>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="common.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>

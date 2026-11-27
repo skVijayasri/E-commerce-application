@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopEasy - Profile</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <h1>My profile</h1>
+
+    <form class="form-box" id="profile-form" novalidate>
+      <h3>Account details</h3>
+      <label for="email">Email</label>
+      <input id="email" disabled />
+      <label for="name">Name</label>
+      <input id="name" required />
+      <button class="btn" type="submit">Save changes</button>
+      <div id="pmsg" class="form-msg"></div>
+    </form>
+
+    <form class="form-box" id="password-form" novalidate>
+      <h3>Change password</h3>
+      <label for="current">Current password</label>
+      <input id="current" type="password" autocomplete="current-password" required />
+      <label for="new">New password (min 6 characters)</label>
+      <input id="new" type="password" autocomplete="new-password" required />
+      <button class="btn" type="submit">Update password</button>
+      <div id="wmsg" class="form-msg"></div>
+    </form>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="common.js"></script>
+  <script>
+    if (requireLogin()) {
+      document.getElementById('email').value = Auth.user.email;
+      document.getElementById('name').value = Auth.user.name;
+
+      function show(el, text, ok) {
+        el.className = 'form-msg ' + (ok ? 'ok' : 'error');
+        el.textContent = text;
+      }
+
+      document.getElementById('profile-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const out = document.getElementById('pmsg');
+        try {
+          const data = await api('/auth/profile', { method: 'PUT', body: { name: document.getElementById('name').value } });
+          Auth.set(Auth.token, data.user);
+          show(out, 'Profile updated', true);
+          renderLayout();
+        } catch (err) { show(out, err.message, false); }
+      });
+
+      document.getElementById('password-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const out = document.getElementById('wmsg');
+        try {
+          await api('/auth/password', {
+            method: 'PUT',
+            body: { currentPassword: document.getElementById('current').value, newPassword: document.getElementById('new').value },
+          });
+          e.target.reset();
+          show(out, 'Password changed', true);
+        } catch (err) { show(out, err.message, false); }
+      });
+    }
+  </script>
+</body>
+</html>

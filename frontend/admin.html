@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopEasy - Admin</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <h1>Admin dashboard</h1>
+    <div class="stats" id="stats"></div>
+
+    <div class="tabs" id="tabs">
+      <button data-tab="products" class="active">Products</button>
+      <button data-tab="orders">Orders</button>
+      <button data-tab="messages">Messages</button>
+    </div>
+
+    <section id="tab-products">
+      <form class="admin-form" id="product-form" novalidate>
+        <h3 id="form-title">Add product</h3>
+        <input type="hidden" id="p-id" />
+        <div class="row3">
+          <div><label for="p-name">Name</label><input id="p-name" required /></div>
+          <div><label for="p-price">Price (₹)</label><input id="p-price" type="number" min="0" required /></div>
+          <div><label for="p-stock">Stock</label><input id="p-stock" type="number" min="0" required /></div>
+          <div><label for="p-category">Category</label><input id="p-category" placeholder="Audio, Mobiles..." /></div>
+          <div><label for="p-image">Image path / URL</label><input id="p-image" placeholder="images/phone.png" /></div>
+        </div>
+        <label for="p-desc">Description</label>
+        <textarea id="p-desc" style="min-height:70px"></textarea>
+        <button class="btn" type="submit" id="p-save">Save product</button>
+        <button class="btn outline" type="button" id="p-cancel" style="display:none">Cancel edit</button>
+        <div id="p-msg" class="form-msg"></div>
+      </form>
+      <div class="table-wrap"><table id="products-table"></table></div>
+    </section>
+
+    <section id="tab-orders" style="display:none">
+      <div class="table-wrap"><table id="orders-table"></table></div>
+    </section>
+
+    <section id="tab-messages" style="display:none">
+      <div class="table-wrap"><table id="messages-table"></table></div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="common.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

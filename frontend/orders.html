@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopEasy - My Orders</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <h1>My orders</h1>
+    <div id="orders" style="margin-top:16px"></div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="common.js"></script>
+  <script>
+    if (requireLogin()) {
+      const box = document.getElementById('orders');
+
+      async function load() {
+        try {
+          const orders = await api('/orders');
+          if (!orders.length) {
+            box.innerHTML = '<div class="empty"><p>No orders yet.</p><br><a class="btn" href="shop.html">Start shopping</a></div>';
+            return;
+          }
+          box.innerHTML = orders.map((o) => `
+            <div class="order">
+              <div class="order-head">
+                <div><b>Order #${o.id}</b> <span class="muted">· ${new Date(o.createdAt).toLocaleString()}</span></div>
+                <span class="status ${esc(o.status)}">${esc(o.status)}</span>
+              </div>
+              ${o.items.map((i) => `
+                <div class="order-line"><span>${esc(i.name)} × ${i.qty}</span><span>${money(i.price * i.qty)}</span></div>`).join('')}
+              <hr style="margin:8px 0;border:none;border-top:1px solid var(--border)" />
+              <div class="order-line"><b>Total</b><b>${money(o.total)}</b></div>
+              <p class="muted" style="font-size:.85rem;margin-top:6px">
+                Ship to: ${esc(o.shipping.name)}, ${esc(o.shipping.address)} · ${esc(o.shipping.phone)} · ${esc(o.shipping.payment)}
+              </p>
+              ${o.status === 'Placed' ? `<button class="btn danger small" style="margin-top:10px" data-cancel="${o.id}">Cancel order</button>` : ''}
+            </div>`).join('');
+        } catch (err) {
+          box.innerHTML = `<div class="empty">${esc(err.message)}</div>`;
+        }
+      }
+
+      box.addEventListener('click', async (e) => {
+        const id = e.target.dataset.cancel;
+        if (!id || !confirm('Cancel this order?')) return;
+        try {
+          await api(`/orders/${id}/cancel`, { method: 'POST' });
+          toast('Order cancelled', 'success');
+          load();
+        } catch (err) { toast(err.message, 'error'); }
+      });
+
+      load();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopEasy - Contact</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <form class="form-box wide" id="contact-form" novalidate>
+      <h1>Contact us</h1>
+      <p class="muted">Questions about an order or a product? Send us a message.</p>
+
+      <div class="row">
+        <div>
+          <label for="name">Name</label>
+          <input id="name" required />
+        </div>
+        <div>
+          <label for="email">Email</label>
+          <input id="email" type="email" required />
+        </div>
+      </div>
+
+      <label for="message">Message</label>
+      <textarea id="message" required></textarea>
+
+      <button class="btn" type="submit">Send message</button>
+      <div id="msg" class="form-msg"></div>
+    </form>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="common.js"></script>
+  <script>
+    const form = document.getElementById('contact-form');
+    const msg = document.getElementById('msg');
+    if (Auth.user) {
+      document.getElementById('name').value = Auth.user.name;
+      document.getElementById('email').value = Auth.user.email;
+    }
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.className = 'form-msg';
+      try {
+        await api('/contact', {
+          method: 'POST',
+          body: {
+            name: document.getElementById('name').value,
+            email: document.getElementById('email').value,
+            message: document.getElementById('message').value,
+          },
+        });
+        msg.className = 'form-msg ok';
+        msg.textContent = 'Thanks! Your message has been sent.';
+        document.getElementById('message').value = '';
+      } catch (err) {
+        msg.className = 'form-msg error';
+        msg.textContent = err.message;
+      }
+    });
+  </script>
+</body>
+</html>
