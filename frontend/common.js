@@ -1,7 +1,13 @@
 /* Shared helpers used on every page */
-const API = location.hostname === "localhost" || location.hostname === "127.0.0.1"
+/*const API = location.hostname === "localhost" || location.hostname === "127.0.0.1"
   ? "/api"
-  : "https://YOUR-APP.onrender.com/api"; // <- put your Render backend URL here
+  : "https://shopeasy-b4ri.onrender.com/"; // <- put your Render backend URL here*/
+  const API =
+  location.hostname === 'localhost' ||
+  location.hostname === '127.0.0.1' ||
+  location.hostname.endsWith('onrender.com')
+    ? '/api'
+    : 'https://shopeasy-b4ri.onrender.com/api';
 
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

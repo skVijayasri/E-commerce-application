@@ -46,7 +46,7 @@ async function seed() {
   const password = process.env.ADMIN_PASSWORD || 'Admin@123';
   if (!(await User.findOne({ role: 'admin' }))) {
     await User.create({ name: 'Admin', email, password: await bcrypt.hash(password, 10), role: 'admin' });
-    console.log(`Admin created: ${email} / ${password}`);
+    console.log(`Admin created: ${email}`);
   }
   if ((await Product.countDocuments()) === 0) {
     await Product.insertMany([
